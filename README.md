@@ -6,7 +6,7 @@
 
 This contains everything you need to run your app locally.
 
-View your app in AI Studio: https://ai.studio/apps/b98d2b1c-5304-468e-b5cf-a22ab6ec8673
+View your app in AI Studio: https://scamproof-nfrp.vercel.app
 
 ## Run Locally
 
