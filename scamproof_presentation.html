@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ScamProof — Project Presentation</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap');
+
+  :root {
+    --bg: #050a14;
+    --surface: #0d1825;
+    --surface2: #111f30;
+    --cyan: #00e5ff;
+    --pink: #ff3cac;
+    --green: #00ff88;
+    --amber: #ffb400;
+    --text: #e8f0fe;
+    --muted: #6b7fa3;
+    --border: rgba(0,229,255,0.12);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top:0; left:0; right:0; z-index:100;
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 16px 40px;
+    background: rgba(5,10,20,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo { font-family:'Syne',sans-serif; font-weight:800; font-size:18px; color:var(--cyan); letter-spacing:-0.5px; }
+  .nav-links { display:flex; gap:8px; }
+  .nav-links button {
+    background:none; border:none; color:var(--muted); font-family:'DM Sans',sans-serif;
+    font-size:13px; padding:6px 14px; border-radius:6px; cursor:pointer; transition:all 0.2s;
+  }
+  .nav-links button:hover, .nav-links button.active { color:var(--cyan); background:rgba(0,229,255,0.08); }
+
+  /* SLIDES */
+  .slides { padding-top: 65px; }
+  .slide {
+    min-height: 100vh; display:none; padding: 60px 60px 80px;
+    animation: fadeIn 0.4s ease;
+  }
+  .slide.active { display:block; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+
+  /* SLIDE NAVIGATION */
+  .slide-nav {
+    position:fixed; bottom:30px; left:50%; transform:translateX(-50%);
+    display:flex; align-items:center; gap:12px; z-index:100;
+    background: rgba(13,24,37,0.9); backdrop-filter:blur(12px);
+    border:1px solid var(--border); border-radius:50px; padding:10px 20px;
+  }
+  .slide-nav button {
+    background:none; border:none; color:var(--muted); cursor:pointer;
+    font-size:18px; padding:4px 8px; transition:color 0.2s;
+  }
+  .slide-nav button:hover { color:var(--cyan); }
+  .slide-counter { font-family:'DM Mono',monospace; font-size:13px; color:var(--muted); min-width:50px; text-align:center; }
+  .dot-nav { display:flex; gap:6px; align-items:center; }
+  .dot { width:6px; height:6px; border-radius:50%; background:var(--muted); cursor:pointer; transition:all 0.2s; }
+  .dot.active { background:var(--cyan); width:20px; border-radius:3px; }
+
+  /* TYPOGRAPHY */
+  .slide-tag {
+    font-family:'DM Mono',monospace; font-size:11px; font-weight:500;
+    color:var(--cyan); letter-spacing:0.15em; text-transform:uppercase;
+    margin-bottom:16px; display:flex; align-items:center; gap:8px;
+  }
+  .slide-tag::before { content:''; width:24px; height:1px; background:var(--cyan); }
+
+  h1 { font-family:'Syne',sans-serif; font-weight:800; font-size:clamp(40px,5vw,72px); line-height:1.05; letter-spacing:-2px; }
+  h2 { font-family:'Syne',sans-serif; font-weight:700; font-size:clamp(28px,3vw,42px); line-height:1.1; letter-spacing:-1px; margin-bottom:40px; }
+  h3 { font-family:'Syne',sans-serif; font-weight:700; font-size:20px; margin-bottom:10px; }
+  p { font-size:16px; line-height:1.7; color:rgba(232,240,254,0.75); }
+
+  /* CARDS */
+  .card {
+    background: var(--surface); border:1px solid var(--border);
+    border-radius:16px; padding:28px; transition:border-color 0.2s;
+  }
+  .card:hover { border-color:rgba(0,229,255,0.3); }
+
+  .card-grid { display:grid; gap:16px; }
+  .card-grid.col2 { grid-template-columns: 1fr 1fr; }
+  .card-grid.col3 { grid-template-columns: 1fr 1fr 1fr; }
+  .card-grid.col4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+
+  /* BADGES */
+  .badge {
+    display:inline-block; padding:4px 10px; border-radius:6px;
+    font-family:'DM Mono',monospace; font-size:11px; font-weight:500;
+  }
+  .badge-cyan { background:rgba(0,229,255,0.1); color:var(--cyan); border:1px solid rgba(0,229,255,0.2); }
+  .badge-pink { background:rgba(255,60,172,0.1); color:var(--pink); border:1px solid rgba(255,60,172,0.2); }
+  .badge-green { background:rgba(0,255,136,0.1); color:var(--green); border:1px solid rgba(0,255,136,0.2); }
+  .badge-amber { background:rgba(255,180,0,0.1); color:var(--amber); border:1px solid rgba(255,180,0,0.2); }
+
+  /* ACCENT LINES */
+  .accent-line { width:60px; height:3px; border-radius:2px; margin-bottom:24px; }
+  .accent-cyan { background:var(--cyan); }
+  .accent-pink { background:var(--pink); }
+  .accent-green { background:var(--green); }
+
+  /* CODE BLOCK */
+  .code-block {
+    background: #040810; border:1px solid var(--border);
+    border-radius:10px; padding:20px 24px;
+    font-family:'DM Mono',monospace; font-size:13px;
+    line-height:1.8; color:#a8c0e8;
+    overflow-x:auto;
+  }
+  .code-block .key { color:var(--cyan); }
+  .code-block .val { color:var(--green); }
+  .code-block .comment { color:var(--muted); }
+
+  /* FLOW */
+  .flow { display:flex; align-items:center; gap:0; flex-wrap:wrap; margin:24px 0; }
+  .flow-item {
+    background:var(--surface2); border:1px solid var(--border);
+    border-radius:10px; padding:12px 20px; font-size:14px; font-weight:500;
+    display:flex; align-items:center; gap:8px;
+  }
+  .flow-arrow { color:var(--muted); font-size:20px; padding:0 8px; }
+
+  /* TABLE */
+  table { width:100%; border-collapse:collapse; margin-top:16px; }
+  th {
+    text-align:left; padding:12px 16px;
+    font-family:'DM Mono',monospace; font-size:11px; letter-spacing:0.1em;
+    color:var(--cyan); border-bottom:1px solid var(--border);
+    text-transform:uppercase;
+  }
+  td {
+    padding:14px 16px; font-size:14px; color:rgba(232,240,254,0.8);
+    border-bottom:1px solid rgba(255,255,255,0.04);
+  }
+  tr:hover td { background:rgba(0,229,255,0.03); }
+
+  /* HERO SLIDE SPECIAL */
+  .hero-content { max-width:900px; padding-top:80px; }
+  .hero-glow {
+    position:absolute; top:20%; right:5%; width:500px; height:500px;
+    background: radial-gradient(circle, rgba(0,229,255,0.06) 0%, transparent 70%);
+    pointer-events:none;
+  }
+  .hero-glow2 {
+    position:absolute; bottom:10%; left:10%; width:400px; height:400px;
+    background: radial-gradient(circle, rgba(255,60,172,0.05) 0%, transparent 70%);
+    pointer-events:none;
+  }
+
+  /* STAT CARD */
+  .stat-card {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:16px; padding:28px; text-align:center;
+  }
+  .stat-num {
+    font-family:'Syne',sans-serif; font-weight:800; font-size:42px;
+    background:linear-gradient(135deg, var(--cyan), var(--pink));
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    line-height:1;
+  }
+  .stat-label { font-size:13px; color:var(--muted); margin-top:8px; }
+
+  /* TECH PILL */
+  .tech-row { display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; }
+  .tech-pill {
+    display:flex; align-items:center; gap:8px;
+    background:var(--surface2); border:1px solid var(--border);
+    border-radius:8px; padding:8px 16px; font-size:13px;
+  }
+  .tech-dot { width:8px; height:8px; border-radius:50%; }
+
+  /* ROLE BOX */
+  .role-box {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:12px; padding:20px 24px;
+    display:flex; gap:16px; align-items:flex-start;
+  }
+  .role-icon {
+    width:44px; height:44px; border-radius:10px; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center; font-size:20px;
+  }
+
+  /* SECTION LABEL */
+  .section-label {
+    font-family:'DM Mono',monospace; font-size:10px; letter-spacing:0.15em;
+    color:var(--muted); text-transform:uppercase; margin-bottom:6px;
+  }
+
+  /* DIVIDER */
+  hr { border:none; border-top:1px solid var(--border); margin:32px 0; }
+
+  .url-box {
+    background:#040810; border:1px solid var(--border); border-radius:8px;
+    padding:12px 20px; font-family:'DM Mono',monospace; font-size:14px;
+    color:var(--cyan); display:inline-block; margin-top:12px;
+  }
+
+  @media(max-width:768px) {
+    .slide { padding:50px 24px 100px; }
+    .card-grid.col2, .card-grid.col3, .card-grid.col4 { grid-template-columns:1fr; }
+    nav { padding:14px 20px; }
+    .nav-links { display:none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">⬡ ScamProof</div>
+  <div class="nav-links" id="navLinks"></div>
+</nav>
+
+<div class="slides" id="slides">
+
+  <!-- SLIDE 1: TITLE -->
+  <div class="slide active" data-title="Title">
+    <div class="hero-glow"></div>
+    <div class="hero-glow2"></div>
+    <div class="hero-content" style="position:relative;z-index:1">
+      <div class="slide-tag">Project Presentation</div>
+      <h1 style="margin-bottom:24px">
+        Scam<span style="color:var(--cyan)">Proof</span><br>
+        <span style="font-size:0.55em;color:var(--muted);letter-spacing:-1px">Seller Verification Platform</span>
+      </h1>
+      <p style="font-size:18px;max-width:600px;margin-bottom:48px">
+        A real-time cybersecurity web platform that lets users verify sellers, view trust scores, and report scam activity across Instagram, Facebook, WhatsApp, and Telegram.
+      </p>
+      <div class="card-grid col3" style="max-width:600px">
+        <div class="stat-card"><div class="stat-num">4</div><div class="stat-label">Platforms Covered</div></div>
+        <div class="stat-card"><div class="stat-num">3</div><div class="stat-label">Core Features</div></div>
+        <div class="stat-card"><div class="stat-num">100%</div><div class="stat-label">Cloud Deployed</div></div>
+      </div>
+      <div style="margin-top:40px">
+        <div class="section-label">Live at</div>
+        <div class="url-box">https://scamproof-nfrp.vercel.app</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 2: PROBLEM -->
+  <div class="slide" data-title="Problem">
+    <div class="slide-tag">The Problem</div>
+    <h2>Why ScamProof?</h2>
+    <div class="card-grid col2" style="margin-bottom:24px">
+      <div class="card">
+        <div style="font-size:36px;margin-bottom:16px">📦</div>
+        <h3>Non-delivery Scams</h3>
+        <p>Buyers pay for products on Instagram or WhatsApp shops that never arrive. No platform accountability.</p>
+      </div>
+      <div class="card">
+        <div style="font-size:36px;margin-bottom:16px">🎭</div>
+        <h3>Fake Seller Profiles</h3>
+        <p>Scammers create fake seller profiles on social media with stolen photos and fake reviews to deceive buyers.</p>
+      </div>
+      <div class="card">
+        <div style="font-size:36px;margin-bottom:16px">💸</div>
+        <h3>Payment Fraud</h3>
+        <p>Fraudulent UPI IDs, fake QR codes and payment screenshots used to steal money from unsuspecting buyers.</p>
+      </div>
+      <div class="card">
+        <div style="font-size:36px;margin-bottom:16px">🔇</div>
+        <h3>No Central Database</h3>
+        <p>There is no single place where victims can report or check if a seller has been flagged before. ScamProof fills this gap.</p>
+      </div>
+    </div>
+    <div class="card" style="background:rgba(0,229,255,0.04);border-color:rgba(0,229,255,0.2)">
+      <p style="font-size:17px;color:var(--text)">
+        <span style="color:var(--cyan);font-weight:600">ScamProof solves this</span> by creating a community-driven database of verified sellers with trust scores, complaint logs, and real user ratings — all in one place.
+      </p>
+    </div>
+  </div>
+
+  <!-- SLIDE 3: TECH STACK -->
+  <div class="slide" data-title="Tech Stack">
+    <div class="slide-tag">Technology</div>
+    <h2>Tech Stack</h2>
+    <div class="card-grid col2">
+      <div>
+        <div class="accent-line accent-cyan"></div>
+        <h3 style="margin-bottom:20px;color:var(--cyan)">Frontend</h3>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div class="role-box">
+            <div class="role-icon" style="background:rgba(0,229,255,0.1)">⚛️</div>
+            <div>
+              <div style="font-weight:600;margin-bottom:4px">React 19 + TypeScript</div>
+              <p style="font-size:13px">All UI components and pages are built with React. TypeScript ensures type safety — meaning we catch bugs before they happen.</p>
+            </div>
+          </div>
+          <div class="role-box">
+            <div class="role-icon" style="background:rgba(0,255,136,0.1)">🎨</div>
+            <div>
+              <div style="font-weight:600;margin-bottom:4px">Tailwind CSS</div>
+              <p style="font-size:13px">Utility-first CSS framework for styling. Lets us build a custom dark cyberpunk design quickly and consistently.</p>
+            </div>
+          </div>
+          <div class="role-box">
+            <div class="role-icon" style="background:rgba(255,180,0,0.1)">✨</div>
+            <div>
+              <div style="font-weight:600;margin-bottom:4px">Framer Motion (motion/react)</div>
+              <p style="font-size:13px">Handles all animations — page transitions, card reveals, button loading states, and success screens.</p>
+            </div>
+          </div>
+          <div class="role-box">
+            <div class="role-icon" style="background:rgba(0,229,255,0.1)">🗺️</div>
+            <div>
+              <div style="font-weight:600;margin-bottom:4px">React Router DOM v7</div>
+              <p style="font-size:13px">Manages navigation between pages — Login, Dashboard, Search, Report, Admin — without full page reloads (SPA).</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="accent-line accent-pink"></div>
+        <h3 style="margin-bottom:20px;color:var(--pink)">Backend & Infrastructure</h3>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div class="role-box">
+            <div class="role-icon" style="background:rgba(255,60,172,0.1)">🔥</div>
+            <div>
+              <div style="font-weight:600;margin-bottom:4px">Firebase Firestore</div>
+              <p style="font-size:13px">Our real-time NoSQL database. Stores all users, sellers, complaints, and ratings. No SQL server needed — Google manages it all.</p>
+            </div>
+          </div>
+          <div class="role-box">
+            <div class="role-icon" style="background:rgba(255,60,172,0.1)">🔐</div>
+            <div>
+              <div style="font-weight:600;margin-bottom:4px">Firebase Authentication</div>
+              <p style="font-size:13px">Handles secure login via Google OAuth and Email/Password. Each user gets a unique UID used across all collections.</p>
+            </div>
+          </div>
+          <div class="role-box">
+            <div class="role-icon" style="background:rgba(255,60,172,0.1)">📁</div>
+            <div>
+              <div style="font-weight:600;margin-bottom:4px">Firebase Storage</div>
+              <p style="font-size:13px">Stores evidence files (screenshots, videos) uploaded by users when filing scam complaints. Files are organised by user UID.</p>
+            </div>
+          </div>
+          <div class="role-box">
+            <div class="role-icon" style="background:rgba(0,255,136,0.1)">🚀</div>
+            <div>
+              <div style="font-weight:600;margin-bottom:4px">Vercel (Deployment)</div>
+              <p style="font-size:13px">The app is built with Vite and deployed on Vercel. Every push to GitHub auto-deploys the latest version live.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 4: FILE STRUCTURE -->
+  <div class="slide" data-title="File Structure">
+    <div class="slide-tag">Codebase</div>
+    <h2>File Structure & What Each File Does</h2>
+    <div class="card-grid col2">
+      <div>
+        <h3 style="color:var(--cyan);margin-bottom:16px">Configuration Files</h3>
+        <table>
+          <tr><th>File</th><th>Purpose</th></tr>
+          <tr><td><span class="badge badge-cyan">package.json</span></td><td>Lists every library the project depends on. Like a shopping list of tools.</td></tr>
+          <tr><td><span class="badge badge-cyan">tsconfig.json</span></td><td>TypeScript configuration — tells the compiler how strict to be and which features to allow.</td></tr>
+          <tr><td><span class="badge badge-cyan">vite_config.ts</span></td><td>Build tool config. Vite bundles all our code into optimised files for production deployment.</td></tr>
+          <tr><td><span class="badge badge-cyan">index.html</span></td><td>The single HTML entry point. React injects the entire app into the &lt;div id="root"&gt; inside this file.</td></tr>
+          <tr><td><span class="badge badge-cyan">server.ts</span></td><td>Express server for local development. Serves the app and acts as a proxy during testing.</td></tr>
+          <tr><td><span class="badge badge-cyan">.env.example</span></td><td>Template for environment variables like the Gemini API key. The real values are kept secret.</td></tr>
+        </table>
+      </div>
+      <div>
+        <h3 style="color:var(--pink);margin-bottom:16px">Firebase Files</h3>
+        <table>
+          <tr><th>File</th><th>Purpose</th></tr>
+          <tr><td><span class="badge badge-pink">firebase-applet-config.json</span></td><td>The credentials that connect our app to our specific Firebase project. Contains API keys and project ID.</td></tr>
+          <tr><td><span class="badge badge-pink">firebase-blueprint.json</span></td><td>Defines the data structure — what fields each collection (Users, Sellers, Complaints, Ratings) stores.</td></tr>
+          <tr><td><span class="badge badge-pink">firestore.rules</span></td><td>Security rules — controls who can read/write data. Only authenticated users can submit complaints. Only admins can approve/reject.</td></tr>
+          <tr><td><span class="badge badge-pink">storage.rules</span></td><td>Controls who can upload files. Only the logged-in user can write to their own evidence folder.</td></tr>
+          <tr><td><span class="badge badge-pink">metadata.json</span></td><td>App name and description. Used by the hosting platform to identify the project.</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 5: DATABASE -->
+  <div class="slide" data-title="Database">
+    <div class="slide-tag">Data Architecture</div>
+    <h2>Database Design — Firestore Collections</h2>
+    <p style="margin-bottom:32px">Firebase Firestore is a NoSQL cloud database. Data is stored in <strong style="color:var(--cyan)">Collections</strong> (like tables) containing <strong style="color:var(--cyan)">Documents</strong> (like rows). We have 4 collections:</p>
+    <div class="card-grid col2">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+          <h3>👤 users</h3><span class="badge badge-cyan">Auth-protected</span>
+        </div>
+        <div class="code-block">
+<span class="comment">// /users/{uid}</span>
+<span class="key">uid</span>: <span class="val">"41ptmbX..."</span>
+<span class="key">email</span>: <span class="val">"user@gmail.com"</span>
+<span class="key">role</span>: <span class="val">"user"</span> | <span class="val">"admin"</span>
+<span class="key">displayName</span>: <span class="val">"John Doe"</span>
+<span class="key">photoURL</span>: <span class="val">"https://..."</span>
+        </div>
+        <p style="margin-top:12px;font-size:13px">Stores every registered user. The <code style="color:var(--cyan)">role</code> field controls admin access.</p>
+      </div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+          <h3>🏪 sellers</h3><span class="badge badge-green">Public read</span>
+        </div>
+        <div class="code-block">
+<span class="comment">// /sellers/{sellerId}</span>
+<span class="key">name</span>: <span class="val">"NovaCart Global"</span>
+<span class="key">platform_type</span>: <span class="val">"Instagram"</span>
+<span class="key">platform_id</span>: <span class="val">"@novacart"</span>
+<span class="key">trust_score</span>: <span class="val">25</span>
+<span class="key">risk_level</span>: <span class="val">"High Risk"</span>
+<span class="key">average_rating</span>: <span class="val">1.2</span>
+<span class="key">isVerified</span>: <span class="val">false</span>
+        </div>
+        <p style="margin-top:12px;font-size:13px">Every reported seller. Anyone can search these — no login needed.</p>
+      </div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+          <h3>🚨 complaints</h3><span class="badge badge-pink">Auth-protected</span>
+        </div>
+        <div class="code-block">
+<span class="comment">// /complaints/{complaintId}</span>
+<span class="key">seller_id</span>: <span class="val">"abc123"</span>
+<span class="key">user_id</span>: <span class="val">"41ptmbX..."</span>
+<span class="key">category</span>: <span class="val">"Non-delivery"</span>
+<span class="key">description</span>: <span class="val">"Paid ₹2000..."</span>
+<span class="key">proof_urls</span>: <span class="val">["https://..."]</span>
+<span class="key">status</span>: <span class="val">"Processing"</span>
+        </div>
+        <p style="margin-top:12px;font-size:13px">Scam reports filed by users. Only the reporter and admins can see each complaint.</p>
+      </div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+          <h3>⭐ ratings</h3><span class="badge badge-green">Public read</span>
+        </div>
+        <div class="code-block">
+<span class="comment">// /ratings/{ratingId}</span>
+<span class="key">seller_id</span>: <span class="val">"abc123"</span>
+<span class="key">user_id</span>: <span class="val">"41ptmbX..."</span>
+<span class="key">rating</span>: <span class="val">2</span>  <span class="comment">// 1–5 stars</span>
+<span class="key">comment</span>: <span class="val">"Fake product sent"</span>
+<span class="key">created_at</span>: <span class="val">Timestamp</span>
+        </div>
+        <p style="margin-top:12px;font-size:13px">Star ratings left by users for sellers. Used to calculate average_rating on the seller profile.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 6: SECURITY -->
+  <div class="slide" data-title="Security">
+    <div class="slide-tag">Security</div>
+    <h2>Security Implementation</h2>
+    <p style="margin-bottom:32px">Security is enforced at two levels — <strong style="color:var(--cyan)">Firebase Security Rules</strong> on the backend and <strong style="color:var(--cyan)">route guards</strong> on the frontend.</p>
+    <div class="card-grid col2" style="margin-bottom:24px">
+      <div class="card">
+        <h3 style="color:var(--cyan);margin-bottom:16px">🔒 Firestore Rules (Backend)</h3>
+        <p style="margin-bottom:16px;font-size:14px">These rules run on Google's servers. Even if someone bypasses the UI, they cannot access data without permission.</p>
+        <table>
+          <tr><th>Rule</th><th>What it means</th></tr>
+          <tr><td><span class="badge badge-green">isAuthenticated()</span></td><td>Must be logged in to do anything sensitive</td></tr>
+          <tr><td><span class="badge badge-pink">isAdmin()</span></td><td>Only dexter65t@gmail.com or users with role=admin can approve complaints</td></tr>
+          <tr><td><span class="badge badge-cyan">isOwner(uid)</span></td><td>You can only edit your own data, not others'</td></tr>
+          <tr><td><span class="badge badge-amber">isValidSeller()</span></td><td>Data is validated before writing — wrong fields are rejected</td></tr>
+          <tr><td><span class="badge badge-amber">isValidComplaint()</span></td><td>Complaints must have required fields and correct status</td></tr>
+        </table>
+      </div>
+      <div class="card">
+        <h3 style="color:var(--pink);margin-bottom:16px">🛡️ Storage Rules + Auth</h3>
+        <div class="code-block" style="margin-bottom:16px">
+<span class="comment">// Only YOU can upload to your folder</span>
+match /evidence/<span class="key">{userId}</span>/<span class="key">{file}</span> {
+  allow write: if <span class="val">auth.uid == userId</span>;
+  allow read: if <span class="val">true</span>; <span class="comment">// Admins can view</span>
+}
+        </div>
+        <h3 style="color:var(--green);margin-bottom:12px;margin-top:20px">🔑 Authentication Flow</h3>
+        <div class="flow" style="flex-direction:column;gap:8px">
+          <div class="flow-item" style="width:100%">1. User clicks "Google Secure Login"</div>
+          <div class="flow-item" style="width:100%">2. Firebase Auth opens Google OAuth popup</div>
+          <div class="flow-item" style="width:100%">3. Google returns a verified token</div>
+          <div class="flow-item" style="width:100%">4. App creates/updates user document in Firestore</div>
+          <div class="flow-item" style="width:100%">5. User is redirected to Dashboard</div>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="background:rgba(0,255,136,0.04);border-color:rgba(0,255,136,0.2)">
+      <p><span style="color:var(--green);font-weight:600">Role-based access control:</span> Regular users can search sellers, file complaints, and leave ratings. Admin users (identified by email or role field) can additionally approve/reject complaints and manage all data.</p>
+    </div>
+  </div>
+
+  <!-- SLIDE 7: FEATURES -->
+  <div class="slide" data-title="Features">
+    <div class="slide-tag">Core Features</div>
+    <h2>What the App Does</h2>
+    <div class="card-grid col3" style="margin-bottom:24px">
+      <div class="card">
+        <div style="font-size:32px;margin-bottom:16px">🔍</div>
+        <span class="badge badge-cyan" style="margin-bottom:12px;display:inline-block">Feature 1</span>
+        <h3>Seller Search & Verification</h3>
+        <p style="font-size:14px;margin-top:8px">Search any seller by name, platform, or username. Instantly see their trust score (0–100), risk level (Safe / Warning / High Risk), complaint history, and star rating.</p>
+      </div>
+      <div class="card">
+        <div style="font-size:32px;margin-bottom:16px">🚨</div>
+        <span class="badge badge-pink" style="margin-bottom:12px;display:inline-block">Feature 2</span>
+        <h3>Report Submission</h3>
+        <p style="font-size:14px;margin-top:8px">Logged-in users can file a complaint against any seller. They choose a category (Non-delivery, Fake Product, Payment Fraud etc.), describe the incident, and upload screenshot evidence.</p>
+      </div>
+      <div class="card">
+        <div style="font-size:32px;margin-bottom:16px">⚙️</div>
+        <span class="badge badge-amber" style="margin-bottom:12px;display:inline-block">Feature 3</span>
+        <h3>Admin Dashboard</h3>
+        <p style="font-size:14px;margin-top:8px">Admin users can review all submitted complaints, change their status (Processing → Under Review → Approved/Rejected), and manage seller profiles and trust scores.</p>
+      </div>
+    </div>
+    <div class="card-grid col2">
+      <div class="card">
+        <h3 style="color:var(--cyan);margin-bottom:16px">Supported Platforms</h3>
+        <div class="tech-row">
+          <div class="tech-pill"><div class="tech-dot" style="background:#e1306c"></div>Instagram</div>
+          <div class="tech-pill"><div class="tech-dot" style="background:#1877f2"></div>Facebook</div>
+          <div class="tech-pill"><div class="tech-dot" style="background:#25d366"></div>WhatsApp</div>
+          <div class="tech-pill"><div class="tech-dot" style="background:#2ca5e0"></div>Telegram</div>
+          <div class="tech-pill"><div class="tech-dot" style="background:var(--muted)"></div>Other</div>
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="color:var(--pink);margin-bottom:16px">Complaint Categories</h3>
+        <div class="tech-row">
+          <div class="tech-pill">Non-delivery</div>
+          <div class="tech-pill">Fake Product</div>
+          <div class="tech-pill">Payment Fraud</div>
+          <div class="tech-pill">Account Hijacking</div>
+          <div class="tech-pill">Impersonation</div>
+          <div class="tech-pill">Other</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 8: DEPLOYMENT -->
+  <div class="slide" data-title="Deployment">
+    <div class="slide-tag">Deployment & Hosting</div>
+    <h2>How It's Deployed</h2>
+    <div style="margin-bottom:32px">
+      <div class="flow">
+        <div class="flow-item">💻 Code Written</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-item">📦 Vite Build</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-item">🐙 GitHub Push</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-item">🚀 Vercel Auto-Deploy</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-item">🌐 Live Site</div>
+      </div>
+    </div>
+    <div class="card-grid col3" style="margin-bottom:24px">
+      <div class="card">
+        <h3 style="color:var(--cyan);margin-bottom:12px">Vite (Build Tool)</h3>
+        <p style="font-size:14px">Vite compiles all our TypeScript + React code into plain HTML, CSS and JavaScript files that any browser can run. The <code style="color:var(--cyan)">vite_config.ts</code> file controls this process.</p>
+      </div>
+      <div class="card">
+        <h3 style="color:var(--green);margin-bottom:12px">Vercel (Hosting)</h3>
+        <p style="font-size:14px">Vercel hosts the built files on a global CDN. It's connected to our GitHub repo — every code push automatically triggers a new deployment within 1–2 minutes.</p>
+      </div>
+      <div class="card">
+        <h3 style="color:var(--pink);margin-bottom:12px">Firebase (Backend)</h3>
+        <p style="font-size:14px">Firebase runs entirely on Google's cloud. No separate server needed. The app communicates with Firebase directly from the browser using the Firebase SDK.</p>
+      </div>
+    </div>
+    <div class="card" style="background:rgba(0,229,255,0.04);border-color:rgba(0,229,255,0.2)">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px">
+        <div>
+          <div class="section-label">Live URL</div>
+          <div style="font-family:'DM Mono',monospace;font-size:16px;color:var(--cyan)">https://scamproof-nfrp.vercel.app</div>
+        </div>
+        <div>
+          <div class="section-label">Firebase Project</div>
+          <div style="font-family:'DM Mono',monospace;font-size:13px;color:var(--muted)">gen-lang-client-0316961090</div>
+        </div>
+        <div>
+          <div class="section-label">Database</div>
+          <div style="font-family:'DM Mono',monospace;font-size:13px;color:var(--muted)">Firestore (Cloud NoSQL)</div>
+        </div>
+        <div>
+          <div class="section-label">Auth Provider</div>
+          <div style="font-family:'DM Mono',monospace;font-size:13px;color:var(--muted)">Google OAuth 2.0</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 9: SUMMARY -->
+  <div class="slide" data-title="Summary">
+    <div class="slide-tag">Conclusion</div>
+    <h2>Project Summary</h2>
+    <div class="card-grid col2" style="margin-bottom:24px">
+      <div>
+        <div class="accent-line accent-cyan"></div>
+        <h3 style="margin-bottom:20px">What We Built</h3>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;gap:12px;align-items:flex-start">
+            <span style="color:var(--cyan);font-size:18px;margin-top:2px">✓</span>
+            <p style="font-size:14px">A full-stack web application with real-time database, authentication, and file storage — all cloud-hosted</p>
+          </div>
+          <div style="display:flex;gap:12px;align-items:flex-start">
+            <span style="color:var(--cyan);font-size:18px;margin-top:2px">✓</span>
+            <p style="font-size:14px">Role-based access control — regular users vs admin users with different permissions enforced server-side</p>
+          </div>
+          <div style="display:flex;gap:12px;align-items:flex-start">
+            <span style="color:var(--cyan);font-size:18px;margin-top:2px">✓</span>
+            <p style="font-size:14px">A trust scoring system that aggregates complaint history and user ratings into a single 0–100 score</p>
+          </div>
+          <div style="display:flex;gap:12px;align-items:flex-start">
+            <span style="color:var(--cyan);font-size:18px;margin-top:2px">✓</span>
+            <p style="font-size:14px">Evidence upload system — users can attach screenshots and videos to their scam reports</p>
+          </div>
+          <div style="display:flex;gap:12px;align-items:flex-start">
+            <span style="color:var(--cyan);font-size:18px;margin-top:2px">✓</span>
+            <p style="font-size:14px">Deployed live on Vercel with automatic CI/CD pipeline from GitHub</p>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="accent-line accent-pink"></div>
+        <h3 style="margin-bottom:20px">Full Tech Stack Summary</h3>
+        <table>
+          <tr><th>Layer</th><th>Technology</th></tr>
+          <tr><td>UI Framework</td><td><span class="badge badge-cyan">React 19</span></td></tr>
+          <tr><td>Language</td><td><span class="badge badge-cyan">TypeScript</span></td></tr>
+          <tr><td>Styling</td><td><span class="badge badge-green">Tailwind CSS</span></td></tr>
+          <tr><td>Animations</td><td><span class="badge badge-green">Framer Motion</span></td></tr>
+          <tr><td>Routing</td><td><span class="badge badge-cyan">React Router v7</span></td></tr>
+          <tr><td>Database</td><td><span class="badge badge-pink">Firebase Firestore</span></td></tr>
+          <tr><td>Auth</td><td><span class="badge badge-pink">Firebase Auth</span></td></tr>
+          <tr><td>File Storage</td><td><span class="badge badge-pink">Firebase Storage</span></td></tr>
+          <tr><td>Build Tool</td><td><span class="badge badge-amber">Vite</span></td></tr>
+          <tr><td>Hosting</td><td><span class="badge badge-amber">Vercel</span></td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="card" style="background:rgba(255,60,172,0.04);border-color:rgba(255,60,172,0.2);text-align:center;padding:32px">
+      <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:28px;margin-bottom:8px">
+        Scam<span style="color:var(--cyan)">Proof</span>
+      </div>
+      <p style="font-size:15px">Protecting online buyers through community-driven seller verification</p>
+      <div class="url-box" style="margin-top:16px">https://scamproof-nfrp.vercel.app</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="slide-nav">
+  <button onclick="changeSlide(-1)">←</button>
+  <div class="dot-nav" id="dotNav"></div>
+  <div class="slide-counter" id="slideCounter">1 / 9</div>
+  <button onclick="changeSlide(1)">→</button>
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const dotNav = document.getElementById('dotNav');
+  const slideCounter = document.getElementById('slideCounter');
+  const navLinks = document.getElementById('navLinks');
+  let current = 0;
+
+  slides.forEach((slide, i) => {
+    const dot = document.createElement('div');
+    dot.className = 'dot' + (i === 0 ? ' active' : '');
+    dot.onclick = () => goTo(i);
+    dotNav.appendChild(dot);
+
+    const btn = document.createElement('button');
+    btn.textContent = slide.dataset.title;
+    btn.className = i === 0 ? 'active' : '';
+    btn.onclick = () => goTo(i);
+    navLinks.appendChild(btn);
+  });
+
+  function goTo(n) {
+    slides[current].classList.remove('active');
+    document.querySelectorAll('.dot')[current].classList.remove('active');
+    document.querySelectorAll('#navLinks button')[current].classList.remove('active');
+    current = (n + slides.length) % slides.length;
+    slides[current].classList.add('active');
+    document.querySelectorAll('.dot')[current].classList.add('active');
+    document.querySelectorAll('#navLinks button')[current].classList.add('active');
+    slideCounter.textContent = (current + 1) + ' / ' + slides.length;
+    window.scrollTo(0, 0);
+  }
+
+  function changeSlide(dir) { goTo(current + dir); }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') changeSlide(1);
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') changeSlide(-1);
+  });
+</script>
+</body>
+</html>

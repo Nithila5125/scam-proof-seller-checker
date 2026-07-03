@@ -1,0 +1,86 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "A user of the Scam Profile Checker platform.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "The unique ID of the user." },
+        "email": { "type": "string", "format": "email", "description": "The email address of the user." },
+        "role": { "type": "string", "enum": ["user", "admin"], "description": "The role of the user." },
+        "displayName": { "type": "string", "description": "The display name of the user." },
+        "photoURL": { "type": "string", "description": "The photo URL of the user." }
+      },
+      "required": ["uid", "email", "role"]
+    },
+    "Seller": {
+      "title": "Seller",
+      "description": "A seller profile that users can verify.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "The unique ID of the seller." },
+        "name": { "type": "string", "description": "The name of the seller." },
+        "platform_type": { "type": "string", "enum": ["Instagram", "Facebook", "WhatsApp", "Telegram", "Other"], "description": "The platform where the seller operates." },
+        "platform_id": { "type": "string", "description": "The username, number, or link of the seller on the platform." },
+        "trust_score": { "type": "number", "description": "A score from 0 to 100 representing the seller's trustworthiness." },
+        "risk_level": { "type": "string", "enum": ["Safe", "Warning", "High Risk"], "description": "The risk level of the seller." },
+        "items_sold": { "type": "array", "items": { "type": "string" }, "description": "A list of items or services the seller offers." },
+        "isVerified": { "type": "boolean", "description": "Whether the seller has been officially verified." },
+        "average_rating": { "type": "number", "description": "The average star rating of the seller." },
+        "rating_count": { "type": "number", "description": "The total number of ratings received." },
+        "created_at": { "type": "string", "format": "date-time", "description": "The timestamp when the seller was created." }
+      },
+      "required": ["name", "platform_type", "platform_id", "trust_score", "risk_level"]
+    },
+    "Rating": {
+      "title": "Rating",
+      "description": "A star rating given by a user to a seller.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "The unique ID of the rating." },
+        "seller_id": { "type": "string", "description": "The ID of the seller being rated." },
+        "user_id": { "type": "string", "description": "The ID of the user who provided the rating." },
+        "rating": { "type": "number", "description": "The star rating from 1 to 5." },
+        "comment": { "type": "string", "description": "An optional comment provided with the rating." },
+        "created_at": { "type": "string", "format": "date-time", "description": "The timestamp when the rating was created." }
+      },
+      "required": ["seller_id", "user_id", "rating", "created_at"]
+    },
+    "Complaint": {
+      "title": "Complaint",
+      "description": "A report filed by a user against a seller.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "The unique ID of the complaint." },
+        "seller_id": { "type": "string", "description": "The ID of the seller being reported." },
+        "user_id": { "type": "string", "description": "The ID of the user who filed the report." },
+        "platform_type": { "type": "string", "description": "The platform of the seller." },
+        "category": { "type": "string", "description": "The category of the scam." },
+        "description": { "type": "string", "description": "A detailed description of the incident." },
+        "proof_url": { "type": "string", "description": "A URL to the proof (image/file) uploaded by the user." },
+        "proof_urls": { "type": "array", "items": { "type": "string" }, "description": "A list of URLs to the proof (images/videos) uploaded by the user." },
+        "status": { "type": "string", "enum": ["Processing", "Under Review", "Approved", "Rejected"], "description": "The current status of the complaint." },
+        "created_at": { "type": "string", "format": "date-time", "description": "The timestamp when the complaint was created." }
+      },
+      "required": ["seller_id", "user_id", "platform_type", "description", "status", "created_at"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": "User",
+      "description": "Stores user profile and role information."
+    },
+    "/sellers/{sellerId}": {
+      "schema": "Seller",
+      "description": "Stores seller profiles and their trust scores."
+    },
+    "/complaints/{complaintId}": {
+      "schema": "Complaint",
+      "description": "Stores reports filed by users."
+    },
+    "/ratings/{ratingId}": {
+      "schema": "Rating",
+      "description": "Stores user ratings for sellers."
+    }
+  }
+}

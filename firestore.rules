@@ -1,0 +1,178 @@
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Collection: users
+// Document ID: {uid}
+// Fields:
+//   - uid: string (required) - The unique ID of the user.
+//   - email: string (required, format: email) - The email address of the user.
+//   - role: string (required, enum: ["user", "admin"]) - The role of the user.
+//   - displayName: string (optional) - The display name of the user.
+//   - photoURL: string (optional) - The photo URL of the user.
+//
+// Collection: sellers
+// Document ID: {sellerId}
+// Fields:
+//   - id: string (optional) - The unique ID of the seller.
+//   - name: string (required) - The name of the seller.
+//   - platform_type: string (required, enum: ["Instagram", "Facebook", "WhatsApp", "Telegram", "Other"]) - The platform where the seller operates.
+//   - platform_id: string (required) - The username, number, or link of the seller on the platform.
+//   - trust_score: number (required, 0-100) - A score from 0 to 100 representing the seller's trustworthiness.
+//   - risk_level: string (required, enum: ["Safe", "Warning", "High Risk"]) - The risk level of the seller.
+//   - items_sold: list (optional) - A list of items or services the seller offers.
+//   - isVerified: bool (optional) - Whether the seller is verified.
+//   - average_rating: number (optional) - Average star rating.
+//   - rating_count: number (optional) - Total number of ratings.
+//   - created_at: timestamp (optional) - Creation time.
+//
+// Collection: ratings
+// Document ID: {ratingId}
+// Fields:
+//   - id: string (optional) - Unique ID.
+//   - seller_id: string (required) - ID of the seller.
+//   - user_id: string (required) - ID of the user.
+//   - rating: number (required, 1-5) - Star rating.
+//   - comment: string (optional) - User comment.
+//   - created_at: timestamp (required) - Creation time.
+//
+// Collection: complaints
+// Document ID: {complaintId}
+// Fields:
+//   - id: string (optional) - The unique ID of the complaint.
+//   - seller_id: string (required) - The ID of the seller being reported.
+//   - user_id: string (required) - The ID of the user who filed the report.
+//   - platform_type: string (required) - The platform of the seller.
+//   - category: string (optional) - The category of the scam.
+//   - description: string (required) - A detailed description of the incident.
+//   - proof_url: string (optional) - A URL to the proof (image/file) uploaded by the user.
+//   - proof_urls: list (optional) - A list of URLs to the proof (images/videos) uploaded by the user.
+//   - status: string (required, enum: ["Processing", "Under Review", "Approved", "Rejected"]) - The current status of the complaint.
+//   - created_at: timestamp (required) - The timestamp when the complaint was created.
+//
+// ===============================================================
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+        (
+          (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin') ||
+          request.auth.token.email == "dexter65t@gmail.com"
+        );
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+        email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidUser(data) {
+      return hasOnlyAllowedFields(['uid', 'email', 'role', 'displayName', 'photoURL']) &&
+             data.uid is string && data.uid.size() > 0 &&
+             data.email is string && isValidEmail(data.email) &&
+             data.role in ['user', 'admin'];
+    }
+
+    function isValidSeller(data) {
+      return hasOnlyAllowedFields(['id', 'name', 'platform_type', 'platform_id', 'trust_score', 'risk_level', 'items_sold', 'isVerified', 'average_rating', 'rating_count', 'created_at']) &&
+             data.name is string && data.name.size() > 0 && data.name.size() < 100 &&
+             data.platform_type in ["Instagram", "Facebook", "WhatsApp", "Telegram", "Other"] &&
+             data.platform_id is string && data.platform_id.size() > 0 && data.platform_id.size() < 200 &&
+             data.trust_score is number && data.trust_score >= 0 && data.trust_score <= 100 &&
+             data.risk_level in ["Safe", "Warning", "High Risk"] &&
+             (!('items_sold' in data) || data.items_sold is list) &&
+             (!('isVerified' in data) || data.isVerified is bool) &&
+             (!('average_rating' in data) || data.average_rating is number) &&
+             (!('rating_count' in data) || data.rating_count is number) &&
+             (!('created_at' in data) || data.created_at is timestamp);
+    }
+
+    function isValidRating(data) {
+      return hasOnlyAllowedFields(['id', 'seller_id', 'user_id', 'rating', 'comment', 'created_at']) &&
+             data.seller_id is string && data.seller_id.size() > 0 &&
+             data.user_id is string && data.user_id.size() > 0 &&
+             data.rating is number && data.rating >= 1 && data.rating <= 5 &&
+             (!('comment' in data) || (data.comment is string && data.comment.size() < 1000)) &&
+             data.created_at is timestamp;
+    }
+
+    function isValidComplaint(data) {
+      return hasOnlyAllowedFields(['id', 'seller_id', 'user_id', 'platform_type', 'category', 'description', 'proof_url', 'proof_urls', 'status', 'created_at']) &&
+             data.seller_id is string && data.seller_id.size() > 0 &&
+             data.user_id is string && data.user_id.size() > 0 &&
+             data.platform_type is string && data.platform_type.size() > 0 &&
+             data.description is string && data.description.size() > 0 && data.description.size() < 5000 &&
+             (!('category' in data) || data.category is string) &&
+             (!('proof_url' in data) || data.proof_url is string) &&
+             (!('proof_urls' in data) || data.proof_urls is list) &&
+             data.status in ["Processing", "Under Review", "Approved", "Rejected"] &&
+             data.created_at is timestamp;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /test/connection {
+      allow read: if true;
+    }
+
+    match /users/{uid} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && isOwner(uid) && isValidUser(request.resource.data) && (request.resource.data.role == 'user' || isAdmin());
+      allow update: if isAuthenticated() && (isOwner(uid) || isAdmin()) && isValidUser(request.resource.data) && (request.resource.data.role == resource.data.role || isAdmin());
+    }
+
+    match /sellers/{sellerId} {
+      allow read: if true; // Publicly searchable
+      allow create: if isAuthenticated() && isValidSeller(request.resource.data);
+      allow update: if (isAdmin() && isValidSeller(request.resource.data)) || 
+                     (isAuthenticated() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['average_rating', 'rating_count']) && isValidSeller(request.resource.data));
+      allow delete: if isAdmin();
+    }
+
+    match /ratings/{ratingId} {
+      allow read: if true;
+      allow create: if isAuthenticated() && request.auth.uid == request.resource.data.user_id && isValidRating(request.resource.data);
+      allow update: if isAuthenticated() && isOwner(resource.data.user_id) && isValidRating(request.resource.data);
+      allow delete: if isAdmin() || (isAuthenticated() && isOwner(resource.data.user_id));
+    }
+
+    match /complaints/{complaintId} {
+      allow read: if isAuthenticated() && (isAdmin() || request.auth.uid == resource.data.user_id);
+      allow create: if isAuthenticated() && (
+        (request.auth.uid == request.resource.data.user_id && isValidComplaint(request.resource.data) && request.resource.data.status == "Processing") ||
+        isAdmin()
+      );
+      allow update: if isAdmin() && isValidComplaint(request.resource.data);
+      allow delete: if isAdmin();
+    }
+  }
+}
