@@ -1,20 +1,25 @@
 <div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+  <img width="1200" height="475" alt="Scam-Proof Banner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
 </div>
 
-# Run and deploy your AI Studio app
+# Scam-Proof — Online Seller Verification Platform
 
-This contains everything you need to run your app locally.
+**Live Demo:** [scamproof-nfrp.vercel.app](https://scamproof-nfrp.vercel.app)
 
-View your app in AI Studio: https://scamproof-nfrp.vercel.app
+Scam-Proof is a full-stack online seller verification platform that helps users check seller credibility before making purchases. The platform allows users to search seller details, view trust-related information, and submit complaints with supporting evidence.
 
-## Run Locally
+It includes Google OAuth login, role-based admin access, complaint tracking, evidence uploads, and trust-score updates to make the seller review process more structured and transparent.
 
-**Prerequisites:**  Node.js
+## Key Highlights
 
+* Seller credibility lookup for safer online purchases
+* Google OAuth authentication
+* Role-based admin access
+* Complaint tracking and evidence upload flow
+* Firebase/Firestore-based data storage
+* Trust-score update workflow
+* Deployed live on Vercel
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+## Tech Stack
+
+React.js · Express.js · Firebase · Firestore · Google OAuth · Vercel
